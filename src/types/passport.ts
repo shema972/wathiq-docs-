@@ -20,19 +20,23 @@ export interface ChatMessage {
 
 export interface ChecklistItemConfig {
   id: string;
-  titleFr: string;
+  title: string;
   titleAr: string;
-  note: string;
   required: boolean;
+}
+
+export interface OfficialLinkConfig {
+  id: string;
+  label: string;
+  url: string;
 }
 
 export interface PassportChecklistConfig {
   label: string;
-  noteFr: string;
+  renewalNotice: string;
   noteAr: string;
   simulatedDossierPrefix: string;
   simulatedProcessingNote: string;
-  commonDocuments: ChecklistItemConfig[];
-  firstPassportDocuments: ChecklistItemConfig[];
-  renewalDocuments: ChecklistItemConfig[];
+  documents: ChecklistItemConfig[];
+  officialLinks: OfficialLinkConfig[];
 }

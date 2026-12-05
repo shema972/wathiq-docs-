@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Printer, FileCheck2, Info } from 'lucide-react';
+import { Check, Printer, FileCheck2, Info, ExternalLink } from 'lucide-react';
 import checklistConfigRaw from '../config/passportChecklist.json';
 import type {
   ChecklistItemConfig,
@@ -23,11 +23,7 @@ interface PassportFormPanelProps {
 
 export function getChecklistForType(requestType: RequestType): ChecklistItemConfig[] {
   if (!requestType) return [];
-  const specific =
-    requestType === 'first'
-      ? checklistConfig.firstPassportDocuments
-      : checklistConfig.renewalDocuments;
-  return [...checklistConfig.commonDocuments, ...specific];
+  return checklistConfig.documents;
 }
 
 export function PassportFormPanel({
@@ -47,6 +43,7 @@ export function PassportFormPanel({
   ].filter(Boolean).length;
   const isComplete = filledCount === 4;
   const checklistItems = getChecklistForType(form.requestType);
+  const isRenewal = form.requestType === 'renewal';
 
   const fieldWrapperClass = (field: FormFieldKey) => {
     const isHighlighted = highlightedFields[field];
@@ -208,7 +205,7 @@ export function PassportFormPanel({
           </div>
         </div>
 
-        {/* Completion Section: Summary + Simulated Checklist + Print */}
+        {/* Completion Section: Summary + Editable Checklist + Print */}
         {isComplete && (
           <div id="passport-summary-section" className="pt-4 border-t border-slate-200 space-y-5">
             {/* Summary */}
@@ -257,23 +254,23 @@ export function PassportFormPanel({
 
             {/* Document Checklist from Editable Config */}
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Document Checklist
-                </h3>
-                <span className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
-                  {checklistConfig.label}
-                </span>
-              </div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Document Checklist
+              </h3>
 
-              <div className="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p>{checklistConfig.noteFr}</p>
-                  <p dir="rtl" className="text-slate-700">
+                  <p className="font-semibold">{checklistConfig.label}</p>
+                  {isRenewal && (
+                    <p className="font-semibold text-amber-900">
+                      {checklistConfig.renewalNotice}
+                    </p>
+                  )}
+                  <p dir="rtl" className="text-amber-900/90">
                     {checklistConfig.noteAr}
                   </p>
-                  <p className="text-slate-500 font-mono-tabular">
+                  <p className="text-amber-800/80 font-mono-tabular">
                     Config: src/config/passportChecklist.json
                   </p>
                 </div>
@@ -293,12 +290,7 @@ export function PassportFormPanel({
                         />
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-medium text-slate-900">
-                            {item.titleFr}
-                            {!item.required && (
-                              <span className="text-xs font-normal text-slate-500 ml-1.5">
-                                (Optional / si applicable)
-                              </span>
-                            )}
+                            {item.title}
                           </div>
                           <div dir="rtl" className="text-xs text-slate-600 mt-0.5">
                             {item.titleAr}
@@ -327,6 +319,27 @@ export function PassportFormPanel({
             </div>
           </div>
         )}
+
+        {/* Official Passport Links */}
+        <div className="pt-3 border-t border-slate-200 space-y-2">
+          <p className="text-xs font-semibold text-slate-700">
+            Official Passport Links
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {checklistConfig.officialLinks.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-3.5 py-2 text-xs font-medium text-emerald-800 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl transition-colors inline-flex items-center justify-between gap-2"
+              >
+                <span className="truncate">{link.label}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
