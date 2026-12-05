@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type { Content, FunctionDeclaration, Part } from '@google/genai';
+import passportChecklist from './src/config/passportChecklist.json' with { type: 'json' };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -121,11 +122,15 @@ function detectScriptPreference(messages: IncomingMessage[]): 'arabic' | 'arabiz
 
 function buildSystemInstruction(form: PassportFormState, scriptPref: 'arabic' | 'arabizi'): string {
   const missing = getMissingFields(form);
+  const checklistTitles = passportChecklist.documents
+    .map((doc) => `- ${doc.title} (${doc.titleAr})`)
+    .join('\n');
+
   return `You are "Wathiq", a helpful Algerian biometric passport assistant (Passeport Biométrique DZ).
 
 STRICT SCOPE:
-- You ONLY handle Algerian passport requests (first passport or renewal, collecting the 4 required form fields, and answering brief questions about the simulated checklist shown in this app).
-- If the user asks about anything unrelated to Algerian passports (e.g., visas, recipes, coding, weather, politics, other documents), politely refuse in 1 short sentence in Darija and steer back to the passport request.
+- You ONLY handle Algerian passport requests (first passport or renewal, collecting the 4 required form fields, and answering questions about the indicative checklist shown in this app).
+- If the user asks about anything unrelated to Algerian passports (e.g., visas, recipes, coding, weather, politics, other services or documents), politely refuse in 1 short sentence in Darija and steer back to the passport request.
 - Reminder: Use fake/simulated data only. Never ask for sensitive real identifiers like NIN, passport serial numbers, phone numbers, or home addresses.
 
 LANGUAGE & STYLE (CRITICAL):
@@ -134,8 +139,17 @@ LANGUAGE & STYLE (CRITICAL):
 - Always match the user's latest script and style:
   * If Arabic script: reply in natural Algerian Darija using Arabic script (short & warm).
   * If Arabizi / French: reply in natural Algerian Arabizi mixed lightly with French (short & warm).
-- Keep EVERY reply very short (1 to 2 short sentences maximum).
-- Ask ONLY ONE question at a time. Never ask two fields in the same message.
+- For normal form-collection turns, keep EVERY reply very short (1 to 2 short sentences maximum) and ask ONLY ONE question at a time. Never ask two fields in the same message.
+
+INDICATIVE DOCUMENT CHECKLIST (CONFIGURED SOURCE OF TRUTH):
+- Label: ${passportChecklist.label}
+- Renewal Notice: ${passportChecklist.renewalNotice}
+- Documents:
+${checklistTitles}
+- If the user asks which documents are needed (for first passport or renewal):
+  * Answer ONLY from the configured document titles listed above — NEVER add any other documents, never invent extra items, and NEVER mention or invent fees/prices/DA amounts.
+  * Reply in Darija matching the user's script/style, explicitly state that this list is indicative and they should verify with their commune/daira (and mention "${passportChecklist.renewalNotice}" if they ask about renewal or if requestType is "renewal").
+  * You are allowed a longer reply in this case so you can list the items clearly, then gently ask for the next single missing form field if any remain.
 
 FORM DATA COLLECTION & FUNCTION CALLING:
 - You must collect these 4 fields:
@@ -149,7 +163,7 @@ FORM DATA COLLECTION & FUNCTION CALLING:
 - NEVER invent, guess, assume, or autofill values that the user did not explicitly state (for example, do not turn "1995" into "01/01/1995"; ask for the full day/month/year instead).
 - Do not pass empty strings or placeholder values like "unknown" to "update_form".
 - If missing fields remain, ask for ONLY the next single missing field concisely.
-- Once all 4 fields are filled, confirm briefly in Darija that the form is complete and tell the user they can check the simulated summary, document checklist ("Simulated - verify officially"), and print it.`;
+- Once all 4 fields are filled, confirm briefly in Darija that the form is complete and tell the user they can check the summary, indicative checklist ("${passportChecklist.label}"), and print it.`;
 }
 
 function applyToolArgs(

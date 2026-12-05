@@ -1,6 +1,6 @@
 {
   "name": "Wathiq Passeport DZ",
-  "description": "Algerian Darija biometric passport assistant powered by Gemini with live form auto-fill and simulated document checklist.",
+  "description": "Algerian Darija biometric passport assistant powered by Gemini with live form auto-fill and indicative checklist.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

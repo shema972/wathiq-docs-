@@ -324,7 +324,7 @@ export default function App() {
               {filledCount}/4 completed
             </span>
             <span aria-hidden="true">·</span>
-            <span>Simulated - verify officially</span>
+            <span>Indicative list - verify officially</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
