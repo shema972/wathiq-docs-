@@ -23,9 +23,15 @@ interface IncomingMessage {
   text: string;
 }
 
+interface AudioPayload {
+  data: string;
+  mimeType: string;
+}
+
 interface ChatRequestBody {
   messages?: IncomingMessage[];
   currentForm?: Partial<PassportFormState>;
+  audio?: AudioPayload;
 }
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -242,9 +248,35 @@ async function generateWithRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Prom
   throw lastError;
 }
 
+async function transcribeAudioWithGemini(
+  ai: GoogleGenAI,
+  audioPart: Part
+): Promise<string> {
+  const response = await generateWithRetry(() =>
+    ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            audioPart,
+            {
+              text: 'Transcribe verbatim what the speaker says in this audio. The speaker may use Algerian Darija (Arabic script), French, or a mix of both. Output ONLY the exact spoken words as plain text with no quotes or extra commentary. If there is no intelligible speech or only silence, output exactly: [inaudible]',
+            },
+          ],
+        },
+      ],
+      config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      },
+    })
+  );
+  return (response.text ?? '').trim();
+}
+
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '10mb' }));
 
   app.post('/api/chat', async (req: Request, res: Response) => {
     try {
@@ -260,19 +292,71 @@ async function startServer() {
         )
         .slice(-24);
 
-      if (sanitizedMessages.length === 0 || sanitizedMessages[sanitizedMessages.length - 1].role !== 'user') {
-        res.status(400).json({ error: 'A user message is required.' });
+      const hasAudio =
+        Boolean(body.audio) &&
+        typeof body.audio?.data === 'string' &&
+        body.audio.data.trim().length > 0 &&
+        typeof body.audio?.mimeType === 'string' &&
+        body.audio.mimeType.startsWith('audio/');
+
+      if (!hasAudio && (sanitizedMessages.length === 0 || sanitizedMessages[sanitizedMessages.length - 1].role !== 'user')) {
+        res.status(400).json({ error: 'A user message or audio recording is required.' });
         return;
       }
 
       let currentForm = sanitizeFormState(body.currentForm);
-      const scriptPref = detectScriptPreference(sanitizedMessages);
       const ai = getAiClient();
+
+      let transcript = '';
+      let audioPart: Part | null = null;
+
+      if (hasAudio && body.audio) {
+        const cleanMimeType = body.audio.mimeType.split(';')[0].trim() || 'audio/webm';
+        audioPart = {
+          inlineData: {
+            mimeType: cleanMimeType,
+            data: body.audio.data.trim(),
+          },
+        };
+
+        transcript = await transcribeAudioWithGemini(ai, audioPart);
+        if (!transcript || /^\[?inaudible\]?$/i.test(transcript)) {
+          const fallbackPref = detectScriptPreference(sanitizedMessages);
+          res.json({
+            transcript: '',
+            reply:
+              fallbackPref === 'arabic'
+                ? 'لم أسمعك جيداً، عاود سجّل الصوت ولا اكتب الرسالة.'
+                : 'Ma sme3tekch mlih, 3awed enregistrer l-audio wella ektob message.',
+            updatedForm: currentForm,
+            updatedFields: [],
+          });
+          return;
+        }
+      }
+
+      const effectiveMessages: IncomingMessage[] = hasAudio
+        ? [...sanitizedMessages, { role: 'user', text: transcript }]
+        : sanitizedMessages;
+
+      const scriptPref = detectScriptPreference(effectiveMessages);
 
       const contents: Content[] = sanitizedMessages.map((msg) => ({
         role: msg.role,
         parts: [{ text: msg.text }],
       }));
+
+      if (hasAudio && audioPart) {
+        contents.push({
+          role: 'user',
+          parts: [
+            audioPart,
+            {
+              text: `Voice message transcript: "${transcript}". Process what the user said, call update_form if they provided any passport field, and reply briefly in Darija matching their language.`,
+            },
+          ],
+        });
+      }
 
       const allUpdatedFields = new Set<keyof PassportFormState>();
       let finalReplyText = '';
@@ -357,6 +441,7 @@ async function startServer() {
       }
 
       res.json({
+        transcript: hasAudio ? transcript : undefined,
         reply: finalReplyText,
         updatedForm: currentForm,
         updatedFields: Array.from(allUpdatedFields),

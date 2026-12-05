@@ -52,7 +52,7 @@ export default function App() {
   );
 
   const highlightTimersRef = useRef<Partial<Record<FormFieldKey, number>>>({});
-  const lastUserMessagesRef = useRef<ChatMessage[] | null>(null);
+  const lastRetryRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
     const timers = highlightTimersRef.current;
@@ -89,7 +89,8 @@ export default function App() {
     async (conversationHistory: ChatMessage[], currentFormState: PassportFormData) => {
       setIsLoading(true);
       setErrorMessage(null);
-      lastUserMessagesRef.current = conversationHistory;
+      lastRetryRef.current = () =>
+        sendConversationToApi(conversationHistory, currentFormState);
 
       try {
         const res = await fetch('/api/chat', {
@@ -143,6 +144,84 @@ export default function App() {
     [triggerFieldHighlight]
   );
 
+  const sendAudioToApi = useCallback(
+    async (
+      audioBase64: string,
+      mimeType: string,
+      conversationSnapshot: ChatMessage[],
+      currentFormState: PassportFormData
+    ) => {
+      setIsLoading(true);
+      setErrorMessage(null);
+      lastRetryRef.current = () =>
+        sendAudioToApi(audioBase64, mimeType, conversationSnapshot, currentFormState);
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: conversationSnapshot.map((m) => ({
+              role: m.role,
+              text: m.text,
+            })),
+            currentForm: currentFormState,
+            audio: {
+              data: audioBase64,
+              mimeType,
+            },
+          }),
+        });
+
+        const data = (await res.json()) as {
+          transcript?: string;
+          reply?: string;
+          updatedForm?: PassportFormData;
+          updatedFields?: FormFieldKey[];
+          error?: string;
+        };
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to process voice message.');
+        }
+
+        if (data.updatedForm) {
+          setForm(data.updatedForm);
+        }
+
+        const changed = Array.isArray(data.updatedFields) ? data.updatedFields : [];
+        if (changed.length > 0) {
+          triggerFieldHighlight(changed);
+        }
+
+        const newMessages: ChatMessage[] = [];
+        if (data.transcript && data.transcript.trim()) {
+          newMessages.push({
+            id: `user-voice-${Date.now()}`,
+            role: 'user',
+            text: data.transcript.trim(),
+            isVoice: true,
+          });
+        }
+        newMessages.push({
+          id: `model-${Date.now() + 1}`,
+          role: 'model',
+          text: data.reply || 'Mafhoum, nkammlo?',
+          updatedFields: changed,
+        });
+
+        setMessages((prev) => [...prev, ...newMessages]);
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : 'Unable to process voice recording.';
+        setErrorMessage(msg);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [triggerFieldHighlight]
+  );
+
   const handleSendMessage = useCallback(
     (text: string) => {
       const userMsg: ChatMessage = {
@@ -157,10 +236,17 @@ export default function App() {
     [messages, form, sendConversationToApi]
   );
 
+  const handleSendAudio = useCallback(
+    (audioBase64: string, mimeType: string) => {
+      void sendAudioToApi(audioBase64, mimeType, messages, form);
+    },
+    [messages, form, sendAudioToApi]
+  );
+
   const handleRetryLast = useCallback(() => {
-    if (!lastUserMessagesRef.current || isLoading) return;
-    void sendConversationToApi(lastUserMessagesRef.current, form);
-  }, [form, isLoading, sendConversationToApi]);
+    if (!lastRetryRef.current || isLoading) return;
+    void lastRetryRef.current();
+  }, [isLoading]);
 
   const handleFieldChange = useCallback((field: FormFieldKey, value: string) => {
     setForm((prev) => ({
@@ -273,6 +359,7 @@ export default function App() {
               isLoading={isLoading}
               errorMessage={errorMessage}
               onSendMessage={handleSendMessage}
+              onSendAudio={handleSendAudio}
               onRetryLast={handleRetryLast}
             />
           </div>

@@ -15,6 +15,7 @@ export interface ChatMessage {
   text: string;
   updatedFields?: FormFieldKey[];
   isError?: boolean;
+  isVoice?: boolean;
 }
 
 export interface ChecklistItemConfig {
