@@ -2,7 +2,7 @@
 
 > **Tell the agent what you want to do, in Algerian Darija. It tells you exactly which documents you need, where they come from, and walks you through the steps.**
 
-Built for the **DevFest Agentathon** 🇩🇿
+Built for the **DevFest 2026 Agentathon** 🇩🇿
 
 ---
 
@@ -51,6 +51,7 @@ The result: wasted trips, rejected files, and long queues.
 | Step-by-step guidance | Order of steps, where to go, what to prepare |
 | Source citations | Every answer links back to the official page |
 | Privacy first | No storage of sensitive personal data (see below) |
+| Voice Messages | Wathiq allows the user to send voice messages |
 
 ---
 
@@ -89,18 +90,6 @@ The result: wasted trips, rejected files, and long queues.
 - **Knowledge ingestion:** collects the procedure pages from the official ministry site, cleans them, and stores them with source URL and retrieval date.
 - **Retrieval (RAG):** the agent answers from the retrieved official content, not from memory, to avoid invented requirements.
 - **Checklist generator:** turns the retrieved requirements into a structured list for the user's specific case.
-
----
-
-## 🛠️ Tech Stack
-
-> Update this section to match what the team actually used.
-
-- **LLM:** _(e.g. Claude API)_
-- **Backend:** _(e.g. Python + FastAPI)_
-- **Retrieval / Vector store:** _(e.g. ChromaDB / FAISS)_
-- **Scraping / ingestion:** _(e.g. requests + BeautifulSoup / Playwright)_
-- **Frontend:** _(e.g. React / Streamlit / Telegram Bot)_
 
 ---
 
@@ -183,11 +172,10 @@ Paperwork involves sensitive personal data, so we designed with that in mind:
 - [x] Darija intent understanding for core procedures
 - [x] Retrieval from official ministry content
 - [x] Personalized document checklist
-- [ ] Voice input in Darija
-- [ ] More procedures (driving license, civil status extracts, business registration)
+- [x] Voice input in Darija
+- [x] More procedures (driving license, civil status extracts, business registration)
 - [ ] WhatsApp / Telegram integration
 - [ ] Nearest administrative office lookup
-- [ ] Amazigh and French interface options
 
 ---
 
@@ -195,13 +183,10 @@ Paperwork involves sensitive personal data, so we designed with that in mind:
 
 | Name | Role |
 |---|---|
-| _Member 1_ | _e.g. AI / Agent_ |
-| _Member 2_ | _e.g. Backend & ingestion_ |
-| _Member 3_ | _e.g. Frontend_ |
-| _Member 4_ | _e.g. Security & testing_ |
+| _Oubaid Allah BENALKAMA , Hicham MESSALTI , Imad BOUHRAMA_ | _AI Agent and Full-stack_ |
+| _Houssem MOHAMMEDI , Raouf LASMI_ | _Presentation Slides_ |
 
-Students at **Ferhat Abbas University Sétif 1** 🇩🇿 — _update with your team info_.
-
+CS students at **Ferhat Abbas University Sétif 1** 🇩🇿 , Members at Setif Developers Group (SDG) scientific club , Team name : *FTO*
 ---
 
 ## 🙏 Acknowledgments
@@ -209,7 +194,3 @@ Students at **Ferhat Abbas University Sétif 1** 🇩🇿 — _update with your 
 - **DevFest** organizers and mentors
 - The Algerian Ministry of Interior's public online resources
 - The open-source community
-
-## 📜 License
-
-Released under the MIT License — see [LICENSE](LICENSE).
