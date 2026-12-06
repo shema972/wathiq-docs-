@@ -1,0 +1,69 @@
+{
+  "label": "Indicative list (source: visa-algerie.com) - verify with your commune/daira",
+  "renewalNotice": "Renewal requirements may differ",
+  "noteAr": "قائمة إرشادية فقط — يرجى التحقق دائماً لدى البلدية (APC) أو الدائرة.",
+  "simulatedDossierPrefix": "SIM-DZ",
+  "simulatedProcessingNote": "Fake data only — Do not enter real sensitive identifiers.",
+  "documents": [
+    {
+      "id": "signed-application-form",
+      "title": "Signed passport application form",
+      "titleAr": "استمارة طلب جواز السفر ممضاة",
+      "required": true
+    },
+    {
+      "id": "birth-certificate-12s",
+      "title": "Birth certificate 12S",
+      "titleAr": "شهادة الميلاد الخاصة 12S",
+      "required": true
+    },
+    {
+      "id": "nationality-certificate",
+      "title": "Nationality certificate",
+      "titleAr": "شهادة الجنسية",
+      "required": true
+    },
+    {
+      "id": "residence-certificate",
+      "title": "Residence certificate",
+      "titleAr": "شهادة الإقامة",
+      "required": true
+    },
+    {
+      "id": "work-certificate",
+      "title": "Work certificate",
+      "titleAr": "شهادة العمل",
+      "required": true
+    },
+    {
+      "id": "id-photos-4",
+      "title": "4 ID photos",
+      "titleAr": "4 صور شمسية للهوية",
+      "required": true
+    },
+    {
+      "id": "blood-group-card",
+      "title": "Copy of blood group card",
+      "titleAr": "نسخة من بطاقة فصيلة الدم",
+      "required": true
+    },
+    {
+      "id": "tax-stamp",
+      "title": "Tax stamp",
+      "titleAr": "الطابع الجبائي",
+      "required": true
+    }
+  ],
+  "officialLinks": [
+    {
+      "id": "passport-application-form",
+      "label": "Passport application form",
+      "url": "https://interieur.gov.dz/images/pdf/formulaire_Bio1.pdf"
+    },
+    {
+      "id": "track-passport-request",
+      "label": "Track passport request",
+      "url": "https://passeport.interieur.gov.dz/"
+    }
+  ]
+}
